@@ -1,0 +1,145 @@
+openapi: 3.0.3
+info:
+  title: E2 Participant API (EventHub)
+  description: Dịch vụ người dự của nhóm E2 · Đội A · EventHub. Provider E2, consumer E5.
+  version: 1.0.0
+servers:
+  - url: http://26.142.160.196:8000
+    description: Máy nhóm E2 trong mạng Radmin
+paths:
+  /health:
+    get:
+      summary: Kiểm tra dịch vụ còn sống
+      operationId: getHealth
+      responses:
+        '200':
+          description: Dịch vụ hoạt động
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+              example:
+                status: ok
+                service: e2-participant
+  /v1/participants:
+    post:
+      summary: Đăng ký người dự
+      operationId: createParticipant
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ParticipantInput'
+            example:
+              full_name: Nguyen Van A
+              email: a@example.com
+      responses:
+        '201':
+          description: Tạo người dự thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Participant'
+              example:
+                id: u-1
+                full_name: Nguyen Van A
+                email: a@example.com
+                created_at: '2026-12-14T08:30:00Z'
+        '400':
+          description: Dữ liệu không hợp lệ (thiếu trường bắt buộc)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                code: INVALID_INPUT
+                message: Thiếu full_name
+                requestId: r-1
+        '409':
+          description: Email đã được đăng ký
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                code: EMAIL_EXISTS
+                message: Email đã đăng ký
+                requestId: r-2
+  /v1/participants/{participant_id}:
+    get:
+      summary: Tra cứu người dự theo participant_id
+      operationId: getParticipant
+      parameters:
+        - name: participant_id
+          in: path
+          required: true
+          schema:
+            type: string
+          example: u-1
+      responses:
+        '200':
+          description: Thông tin người dự
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Participant'
+              example:
+                id: u-1
+                full_name: Nguyen Van A
+                email: a@example.com
+                created_at: '2026-12-14T08:30:00Z'
+        '404':
+          description: Không tìm thấy người dự
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                code: PARTICIPANT_NOT_FOUND
+                message: Không tìm thấy người dự
+                requestId: r-3
+components:
+  schemas:
+    ParticipantInput:
+      type: object
+      required: [full_name, email]
+      properties:
+        full_name:
+          type: string
+        email:
+          type: string
+          format: email
+    Participant:
+      type: object
+      required: [id, full_name, email, created_at]
+      properties:
+        id:
+          type: string
+        full_name:
+          type: string
+        email:
+          type: string
+          format: email
+        created_at:
+          type: string
+          format: date-time
+    Health:
+      type: object
+      required: [status, service]
+      properties:
+        status:
+          type: string
+        service:
+          type: string
+    ApiError:
+      type: object
+      required: [code, message, requestId]
+      
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        requestId:
+          type: string

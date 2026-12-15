@@ -1,0 +1,96 @@
+{
+  "info": {
+    "name": "Buoi_03_E2_participants",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "kiem_tra_suc_khoe",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Request-Id",
+            "value": "buoi3-E2-health-01"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "health"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "kiem_tra_main_endpoint",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Request-Id",
+            "value": "buoi3-E2-cross-01"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/v1/participants/u-1",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v1",
+            "participants",
+            "u-1"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "test_400_err",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Request-Id",
+            "value": "buoi3-E2-err-01"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/v1/participants",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v1",
+            "participants"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"c@example.com\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://26.142.160.196:8000"
+    }
+  ]
+}

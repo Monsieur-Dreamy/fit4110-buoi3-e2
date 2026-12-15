@@ -1,0 +1,7 @@
+{
+  "name": "Buoi3_E2_example",
+  "values": [
+    { "key": "baseUrl", "value": "http://<IP_Radmin_provider>:8000", "type": "default", "enabled": true }
+  ],
+  "_postman_variable_scope": "environment"
+}
