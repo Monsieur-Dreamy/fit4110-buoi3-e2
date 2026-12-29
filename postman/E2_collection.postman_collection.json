@@ -1,0 +1,134 @@
+{
+  "info": {
+    "name": "FIT4110 E2 Attendees v1",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://26.142.160.196:8000"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Request-Id",
+            "value": "E2-HEALTH"
+          }
+        ],
+        "url": "{{baseUrl}}/health"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 200', () => pm.response.to.have.status(200));",
+              "pm.test(\"body\", () => pm.expect(pm.response.json().status).to.eql(\"ok\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Danh sach",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Request-Id",
+            "value": "E2-LIST"
+          }
+        ],
+        "url": "{{baseUrl}}/v1/attendees"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 200', () => pm.response.to.have.status(200));",
+              "pm.test(\"body\", () => pm.expect(pm.response.json().total).to.eql(4));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "OK att-1",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Request-Id",
+            "value": "E3-E2-01"
+          }
+        ],
+        "url": "{{baseUrl}}/v1/attendees/att-1"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 200', () => pm.response.to.have.status(200));",
+              "pm.test(\"body\", () => pm.expect(pm.response.json().eligible).to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "ERR att-999",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Request-Id",
+            "value": "E3-E2-02"
+          }
+        ],
+        "url": "{{baseUrl}}/v1/attendees/att-999"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 404', () => pm.response.to.have.status(404));",
+              "pm.test(\"body\", () => pm.expect(pm.response.json().code).to.eql(\"NOT_FOUND\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Khong du dieu kien att-4",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Request-Id",
+            "value": "E3-E2-03"
+          }
+        ],
+        "url": "{{baseUrl}}/v1/attendees/att-4"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 200', () => pm.response.to.have.status(200));",
+              "pm.test(\"body\", () => pm.expect(pm.response.json().eligible).to.eql(false));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

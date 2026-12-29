@@ -1,6 +1,4 @@
-environment.json
+e2.db
+e2.log
 .env
-*.db
-*.sqlite3
 __pycache__/
-venv/

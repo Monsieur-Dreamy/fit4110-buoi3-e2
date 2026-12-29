@@ -1,145 +1,140 @@
 openapi: 3.0.3
 info:
-  title: E2 Participant API (EventHub)
-  description: Dịch vụ người dự của nhóm E2 · Đội A · EventHub. Provider E2, consumer E5.
+  title: E2 Attendee API (EventHub)
+  description: Phần E2 trích từ hợp đồng tích hợp 5 nhóm. Provider E2, consumer E3,
+    E5.
   version: 1.0.0
 servers:
-  - url: http://26.142.160.196:8000
-    description: Máy nhóm E2 trong mạng Radmin
+- url: http://26.142.160.196:8000
+  description: Máy nhóm E2 (Radmin)
 paths:
   /health:
     get:
-      summary: Kiểm tra dịch vụ còn sống
-      operationId: getHealth
-      responses:
-        '200':
-          description: Dịch vụ hoạt động
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Health'
-              example:
-                status: ok
-                service: e2-participant
-  /v1/participants:
-    post:
-      summary: Đăng ký người dự
-      operationId: createParticipant
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/ParticipantInput'
-            example:
-              full_name: Nguyen Van A
-              email: a@example.com
-      responses:
-        '201':
-          description: Tạo người dự thành công
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Participant'
-              example:
-                id: u-1
-                full_name: Nguyen Van A
-                email: a@example.com
-                created_at: '2026-12-14T08:30:00Z'
-        '400':
-          description: Dữ liệu không hợp lệ (thiếu trường bắt buộc)
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ApiError'
-              example:
-                code: INVALID_INPUT
-                message: Thiếu full_name
-                requestId: r-1
-        '409':
-          description: Email đã được đăng ký
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ApiError'
-              example:
-                code: EMAIL_EXISTS
-                message: Email đã đăng ký
-                requestId: r-2
-  /v1/participants/{participant_id}:
-    get:
-      summary: Tra cứu người dự theo participant_id
-      operationId: getParticipant
+      tags:
+      - Health
+      summary: Kiểm tra tình trạng dịch vụ (có ở cả E1, E2, E3, E4)
       parameters:
-        - name: participant_id
-          in: path
-          required: true
-          schema:
-            type: string
-          example: u-1
+      - $ref: '#/components/parameters/XRequestId'
       responses:
         '200':
-          description: Thông tin người dự
+          description: Dịch vụ sẵn sàng
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Participant'
-              example:
-                id: u-1
-                full_name: Nguyen Van A
-                email: a@example.com
-                created_at: '2026-12-14T08:30:00Z'
+                type: object
+                required:
+                - status
+                properties:
+                  status:
+                    type: string
+                    example: ok
+                  service:
+                    type: string
+                    example: E1-events
+  /v1/attendees:
+    get:
+      tags:
+      - E2 - Người dự
+      summary: Lấy danh sách hồ sơ người dự mẫu (dùng cho FE/E5 chọn nhanh)
+      parameters:
+      - $ref: '#/components/parameters/XRequestId'
+      responses:
+        '200':
+          description: Danh sách người dự
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - items
+                - total
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Attendee'
+                  total:
+                    type: integer
+                    example: 1
+  /v1/attendees/{attendee_id}:
+    get:
+      tags:
+      - E2 - Người dự
+      summary: '[Nhánh E3 -> E2 & Chặng 3: E5 -> E2] Kiểm tra hồ sơ và điều kiện người
+        dự'
+      parameters:
+      - $ref: '#/components/parameters/XRequestId'
+      - name: attendee_id
+        in: path
+        required: true
+        schema:
+          type: string
+          example: att-1
+      responses:
+        '200':
+          description: Hồ sơ người dự hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Attendee'
         '404':
-          description: Không tìm thấy người dự
+          description: Không tìm thấy hồ sơ người dự
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiError'
-              example:
-                code: PARTICIPANT_NOT_FOUND
-                message: Không tìm thấy người dự
-                requestId: r-3
 components:
+  parameters:
+    XRequestId:
+      name: X-Request-Id
+      in: header
+      required: false
+      description: Mã định danh duy nhất cho mỗi ca kiểm thử, dùng nối request ->
+        response -> log xuyên suốt E5 -> E3 -> E1/E2/E4.
+      schema:
+        type: string
+        example: buoi4-ok01-e5-e3
   schemas:
-    ParticipantInput:
+    Attendee:
       type: object
-      required: [full_name, email]
-      properties:
-        full_name:
-          type: string
-        email:
-          type: string
-          format: email
-    Participant:
-      type: object
-      required: [id, full_name, email, created_at]
+      required:
+      - id
+      - full_name
+      - eligible
       properties:
         id:
           type: string
+          example: att-1
         full_name:
           type: string
+          example: Nguyen Van Demo
         email:
           type: string
-          format: email
-        created_at:
-          type: string
-          format: date-time
-    Health:
-      type: object
-      required: [status, service]
-      properties:
-        status:
-          type: string
-        service:
-          type: string
+          example: demo.att1@example.test
+        eligible:
+          type: boolean
+          description: True nếu hồ sơ đủ điều kiện đăng ký tham dự
+          example: true
     ApiError:
       type: object
-      required: [code, message, requestId]
-      
+      required:
+      - code
+      - message
+      - requestId
       properties:
         code:
           type: string
+          enum:
+          - INVALID_INPUT
+          - NOT_FOUND
+          - CONFLICT
+          - DEPENDENCY_UNAVAILABLE
+          - UNAUTHORIZED
+          - FORBIDDEN
+          example: INVALID_INPUT
         message:
           type: string
+          example: Thiếu event_id hoặc attendee_id
         requestId:
           type: string
+          example: buoi4-err01-400
